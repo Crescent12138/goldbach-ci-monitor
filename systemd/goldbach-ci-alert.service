@@ -1,0 +1,13 @@
+[Unit]
+Description=Goldbach Lean CI 5-minute anomaly check & webhook alert
+After=network-online.target
+
+[Service]
+Type=oneshot
+StateDirectory=goldbach-ci-monitor
+StateDirectoryMode=0700
+# 将 Webhook URL 与类型写入 /etc/goldbach-ci/monitor-alert.env（chmod 600）
+EnvironmentFile=-/etc/goldbach-ci/monitor-alert.env
+ExecStart=/usr/bin/python3 -B /opt/goldbach-ci/monitor/alert_check.py
+NoNewPrivileges=yes
+LimitCORE=0

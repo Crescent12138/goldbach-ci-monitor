@@ -1,0 +1,32 @@
+# Beszel 超轻量级基础设施 + Docker 容器监控（主站/主 CI/弹性 Worker 通用）
+# 部署方式：
+#   1. 在主站或主 CI 启动 beszel Hub（仅监听本机 127.0.0.1:8090，配合 Caddy 反代）
+#   2. 访问 Web UI 创建管理员并点击 "Add System" 复制生成的 KEY
+#   3. 在主 CI 与各 elastic-pool worker 上启动 beszel-agent（填入该 KEY）
+
+services:
+  beszel:
+    image: henrygd/beszel:latest
+    container_name: goldbach-beszel-hub
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - /var/lib/beszel-data:/beszel_data
+    mem_limit: 128m
+
+  beszel-agent:
+    image: henrygd/beszel-agent:latest
+    container_name: goldbach-beszel-agent
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/lib/beszel-agent:/var/lib/beszel-agent
+      # 额外监控 NVMe 根分区与 tmpfs（可选）
+      - /tmp:/extra-filesystems/tmp:ro
+    environment:
+      LISTEN: "127.0.0.1:45876"   # 若跨机采集（如主站连弹性 worker），改为内网 IP 或 Tailscale/SSH 隧道
+      KEY: "REPLACE_WITH_BESZEL_HUB_PUBLIC_KEY"
+      EXTRA_FILESYSTEMS: "/tmp"
+    mem_limit: 64m

@@ -1,0 +1,17 @@
+[Unit]
+Description=Goldbach Lean CI lightweight monitoring dashboard
+After=network.target
+
+[Service]
+Type=simple
+Environment=GOLDBACH_MONITOR_HOST=127.0.0.1
+Environment=GOLDBACH_MONITOR_PORT=18080
+ExecStart=/usr/bin/python3 -B /opt/goldbach-ci/monitor/dashboard.py
+Restart=on-failure
+RestartSec=3
+MemoryMax=128M
+NoNewPrivileges=yes
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

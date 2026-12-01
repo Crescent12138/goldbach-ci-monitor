@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+*.env
+alert-state.json
+.DS_Store
+*.log
+*.jsonl
